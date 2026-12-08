@@ -32,5 +32,13 @@
     { "id": "sources", "title": "資料來源" }
   ],
   "bannedWords": ["目標價", "買進", "賣出", "必漲", "穩賺", "保證獲利", "強力推薦"],
-  "summaryMaxLength": 60
+  "summaryMaxLength": 60,
+  "digest": {
+    "callTopics": ["營運展望", "財務數字", "毛利率與費用", "資本支出與產能", "產品與客戶", "管理層語氣", "問答重點"],
+    "brokerPointKinds": ["論點", "風險"],
+    "callPoints": [3, 10],
+    "brokerPoints": [2, 6],
+    "textMaxLength": 100,
+    "quoteMaxLength": 50
+  }
 }

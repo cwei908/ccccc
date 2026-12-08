@@ -15,6 +15,14 @@
 
 所以新增一家公司時，只需要對 AI 說「依照 AGENTS.md 新增 2454 聯發科的筆記」。
 
+## 文件重點：法說會與券商報告
+
+個股頁在八個章節之後，可以加一節「文件重點」，把法說會逐字稿和券商報告整理成附原文位置的重點，並把各家券商的評等、目標價、預估每股盈餘並排比較。
+
+- 原檔放在本機的 `sources/<代號>/`，不進 git。
+- AI 依 AGENTS.md 第 9 節寫成 `content/digests/<筆記檔名>.json`。
+- 建置時程式會檢查：重點裡的數字都要出現在原文摘句裡、摘句要能在原檔找到、PDF 原檔要有人工核對日期。目標價區間與中位數由程式計算。
+
 ## 目前的筆記
 
 | 代號 | 公司 | 產業 | 資料期別 |
@@ -31,6 +39,7 @@
 ```bash
 node scripts/build.mjs --check   # 只檢查內容
 node scripts/build.mjs           # 檢查並產生網頁
+node scripts/test-digests.mjs    # 測試文件重點的檢查規則
 ```
 
 建置後用瀏覽器開 `index.html` 就能預覽。推上 GitHub 後由 GitHub Pages 直接提供（main 分支根目錄）。
@@ -42,7 +51,11 @@ AGENTS.md            專案規則
 site.config.json     網站設定（選單、產業清單、章節清單、禁用詞）
 content/notes/       個股筆記的 Markdown 來源
 content/pages/       一般頁面的 Markdown 來源
+content/digests/     文件重點（法說會、券商報告的摘要）
+sources/             原檔，只放本機，不進 git
 scripts/build.mjs    檢查並產生網頁
+scripts/lib/         文件重點的檢查與網頁區塊
+scripts/test-digests.mjs  文件重點檢查規則的測試
 assets/              樣式與首頁篩選功能
 index.html、about.html、notes/   建置產物，請勿手動修改
 ```

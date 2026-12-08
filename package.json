@@ -6,7 +6,8 @@
   "type": "module",
   "scripts": {
     "check": "node scripts/build.mjs --check",
-    "build": "node scripts/build.mjs"
+    "build": "node scripts/build.mjs",
+    "test": "node scripts/test-digests.mjs"
   },
   "engines": { "node": ">=18" }
 }

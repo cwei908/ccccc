@@ -1,2 +1,5 @@
 .DS_Store
 node_modules/
+
+# 法說會逐字稿與券商報告原檔：有版權，只放本機，不進 git
+sources/

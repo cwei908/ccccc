@@ -4,17 +4,19 @@
 //   node scripts/build.mjs          檢查全部內容，通過後產生網頁
 //   node scripts/build.mjs --check  只檢查，不寫入任何檔案
 //
-// 來源：content/notes/*.md、content/pages/*.md、site.config.json
+// 來源：content/notes/*.md、content/digests/*.json、content/pages/*.md、site.config.json
 // 產物：index.html、notes/*.html、<頁面>.html（請勿手動修改產物）
 // 規則說明見 AGENTS.md；這支腳本負責把其中「可以機器檢查」的部分擋下來。
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { checkDigest, renderDigest } from './lib/digest.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CHECK_ONLY = process.argv.includes('--check');
 const NOTES_SRC = path.join(ROOT, 'content', 'notes');
+const DIGESTS_SRC = path.join(ROOT, 'content', 'digests');
 const PAGES_SRC = path.join(ROOT, 'content', 'pages');
 const NOTES_OUT = path.join(ROOT, 'notes');
 const GENERATED_MARK = '<!-- 此檔由 scripts/build.mjs 產生，請勿手動修改；要改內容請改 content/ 後重新建置 -->';
@@ -418,9 +420,16 @@ function renderNote(note, prev, next) {
     })
     .join('\n\n');
 
-  const toc = config.noteSections
-    .filter((def) => note.byId[def.id])
-    .map((def) => `<li><a href="#${def.id}">${esc(def.title)}</a></li>`)
+  // 文件重點：八個章節之後的獨立區塊，由 content/digests/<同名>.json 產生
+  const digestHtml = note.digest
+    ? `\n\n<section id="digest" class="sec sec-digest">\n<h2>文件重點</h2>\n${renderDigest(note.digest)}\n</section>`
+    : '';
+
+  const toc = [
+    ...config.noteSections.filter((def) => note.byId[def.id]).map((def) => ({ id: def.id, title: def.title })),
+    ...(note.digest ? [{ id: 'digest', title: '文件重點' }] : []),
+  ]
+    .map((t) => `<li><a href="#${t.id}">${esc(t.title)}</a></li>`)
     .join('\n          ');
 
   const tiles = note.tiles
@@ -466,7 +475,7 @@ function renderNote(note, prev, next) {
             </ol>
           </nav>
           <div class="prose">
-${sectionHtml}
+${sectionHtml}${digestHtml}
           </div>
         </div>
         <nav class="pager" aria-label="其他筆記">
@@ -595,6 +604,38 @@ for (const item of config.nav) {
 }
 if (!notes.length) fail('content/notes', '至少要有一篇筆記');
 
+// 文件重點：content/digests/<筆記檔名>.json，一篇筆記最多一份
+const digestStats = { files: 0, compared: 0, notCompared: 0 };
+if (fs.existsSync(DIGESTS_SRC)) {
+  for (const f of fs.readdirSync(DIGESTS_SRC).filter((f) => f.endsWith('.json') && !f.startsWith('_')).sort()) {
+    const file = `content/digests/${f}`;
+    const note = notes.find((n) => `${n.slug}.json` === f);
+    if (!note) {
+      fail(file, `找不到對應的筆記 content/notes/${f.replace(/\.json$/, '.md')}；摘要檔要和筆記同名`);
+      continue;
+    }
+    let digest;
+    try {
+      digest = JSON.parse(fs.readFileSync(path.join(DIGESTS_SRC, f), 'utf8'));
+    } catch (e) {
+      fail(file, `不是有效的 JSON：${e.message}`);
+      continue;
+    }
+    const { errors: digestErrors, stats } = checkDigest(digest, {
+      file,
+      code: note.data.code,
+      root: ROOT,
+      config,
+      bannedWords: config.bannedWords,
+    });
+    errors.push(...digestErrors);
+    digestStats.files++;
+    digestStats.compared += stats.compared;
+    digestStats.notCompared += stats.notCompared;
+    if (!digestErrors.length) note.digest = digest;
+  }
+}
+
 for (const w of warnings) console.warn(`提醒 ${w}`);
 if (errors.length) {
   console.error(`\n檢查沒過，共 ${errors.length} 個問題：`);
@@ -602,7 +643,9 @@ if (errors.length) {
   console.error('\n請依 AGENTS.md 修正後再執行一次。');
   process.exit(1);
 }
-console.log(`檢查通過：${notes.length} 篇筆記、${pages.length} 個頁面`);
+console.log(`檢查通過：${notes.length} 篇筆記、${pages.length} 個頁面、${digestStats.files} 份文件重點`);
+if (digestStats.files)
+  console.log(`  原文比對：${digestStats.compared} 份文件已和本機原檔逐句核對，${digestStats.notCompared} 份本機沒有原檔或是 PDF（PDF 以人工核對日期為準）`);
 if (CHECK_ONLY) process.exit(0);
 
 // 首頁排序：最近更新的在前，同一天依代號

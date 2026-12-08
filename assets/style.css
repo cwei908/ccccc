@@ -274,6 +274,24 @@ table.numbers td { white-space: nowrap; }
 .src-meta { display: block; color: var(--ink-soft); font-size: 0.88rem; }
 .sources li:target .src-meta { color: var(--ink); }
 
+/* 文件重點：八個章節之後，由摘要檔產生。原文位置用小標籤，數字用數字字體 */
+.digest-note { color: var(--ink-soft); font-size: 0.92rem; }
+.digest-meta { color: var(--ink-soft); font-size: 0.9rem; margin-top: -0.25rem !important; }
+.digest-points { margin: 0 0 1.5rem; }
+.digest-points > div { padding: 0.6rem 0; border-top: 1px solid var(--line); }
+.digest-points > div:first-child { border-top: 0; padding-top: 0; }
+.digest-points dt { font-weight: 700; margin-bottom: 0.3rem; }
+.digest-points dd { margin: 0 0 0.4rem; }
+.loc { display: inline-block; font-family: var(--font-digit); font-size: 0.85rem; line-height: 1.4; color: var(--ink-soft); border: 1px solid var(--line); border-radius: 3px; padding: 0 0.35em; background: var(--surface); white-space: nowrap; }
+table.brokers { min-width: 34rem; }
+table.brokers th, table.brokers td { white-space: nowrap; }
+.digest-range .num, table.brokers td.num { font-family: var(--font-digit); font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.digest-range .num { font-size: 1.15rem; }
+.broker { margin-top: 1.25rem; }
+.broker-name { margin-bottom: 0.4rem !important; }
+.broker ul { list-style: none; padding-left: 0 !important; }
+.broker .kind { display: inline-block; min-width: 2.6em; margin-right: 0.5em; font-size: 0.85rem; color: var(--ink-soft); }
+
 .pager { display: flex; justify-content: space-between; gap: 1.5rem; margin-top: 4rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
 .pager a { color: var(--ink); text-decoration: none; font-family: var(--font-hand); font-size: 1.2rem; }
 .pager a:hover { color: var(--accent); }

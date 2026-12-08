@@ -258,9 +258,12 @@ export function renderDigest(digest, topicOrder = []) {
 
   if (brokers.length) {
     const st = brokerStats(brokers);
-    const summary = st
-      ? `<p class="digest-range">共 ${st.count} 份券商報告${st.priced < st.count ? `（${st.priced} 份有寫目標價）` : ''}，目標價 <span class="num">${fmtNum(st.min)}–${fmtNum(st.max)}</span> 元，中位數 <span class="num">${fmtNum(st.median)}</span> 元。</p>`
-      : `<p class="digest-range">共 ${brokers.length} 份券商報告，都沒有寫目標價。</p>`;
+    const priced = st && st.priced < st.count ? `（${st.priced} 份有寫目標價）` : '';
+    const summary = !st
+      ? `<p class="digest-range">共 ${brokers.length} 份券商報告，都沒有寫目標價。</p>`
+      : st.priced === 1
+        ? `<p class="digest-range">共 ${st.count} 份券商報告${priced}，目標價 <span class="num">${fmtNum(st.min)}</span> 元。</p>`
+        : `<p class="digest-range">共 ${st.count} 份券商報告${priced}，目標價 <span class="num">${fmtNum(st.min)}–${fmtNum(st.max)}</span> 元，中位數 <span class="num">${fmtNum(st.median)}</span> 元。</p>`;
     const rows = brokers
       .map((b) => {
         const eps = (b.eps || []).map((e) => `${esc(e.year)}：${fmtNum(e.value)} 元`).join('<br>') || '—';

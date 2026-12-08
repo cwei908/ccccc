@@ -133,6 +133,13 @@ console.log(`${yearsOk ? '✓' : '✗'} 年份與季別不列入數字核對`);
 if (yearsOk) passed++;
 else failures.push('✗ 年份與季別判斷');
 
+// 只有一份報告寫目標價時，直接寫目標價，不顯示「520–520」這種區間
+const oneHtml = renderDigest({ ...base(), brokers: [baseBroker(), { ...baseBroker(), broker: '乙投顧', target_price: null }] });
+const oneOk = oneHtml.includes('（1 份有寫目標價），目標價 <span class="num">520</span> 元。') && !oneHtml.includes('520–520');
+console.log(`${oneOk ? '✓' : '✗'} 只有一份目標價時不顯示區間與中位數`);
+if (oneOk) passed++;
+else failures.push('✗ 單一目標價的顯示');
+
 // 產生的 HTML 有標示券商看法、不輸出原文摘句
 const html = renderDigest(base());
 const htmlOk = html.includes('不是本站的意見') && html.includes('520 元') && !html.includes('AI客戶訂單帶動新產線滿載');
@@ -141,7 +148,7 @@ if (htmlOk) passed++;
 else failures.push('✗ HTML 輸出');
 
 fs.rmSync(tmp, { recursive: true, force: true });
-const total = cases.length + 3;
+const total = cases.length + 4;
 console.log(`\n${passed}/${total} 通過`);
 if (failures.length) {
   console.error(`\n${failures.join('\n')}`);

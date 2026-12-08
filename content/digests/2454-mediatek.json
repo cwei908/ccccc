@@ -1,0 +1,76 @@
+{
+  "code": "2454",
+  "updated": "2026-12-08",
+  "calls": [
+    {
+      "date": "2026-10-30",
+      "period": "2026Q3",
+      "title": "2026 年第三季法人說明會",
+      "source": "AlphaMemo 逐字稿",
+      "file": "2454/2026-10-30_法說會.txt",
+      "points": [
+        {
+          "topic": "財務數字",
+          "text": "第三季營收 1,681 億元，季增 10.4%、年增 18.3%",
+          "quote": "Revenue for the quarter was 168.1 billion dollars, up 10.4 percent sequentially and up 18.3 percent year-over-year",
+          "at": "00:01:37"
+        },
+        {
+          "topic": "產品與客戶",
+          "text": "智慧邊緣平台第三季季增 20%、年增 63%，占營收 58%",
+          "quote": "This group grew twenty percent quarter over quarter and grew sixty-three percentyear over year in the sub-quarter, accounting for 58 percent of total revenue",
+          "at": "00:11:53"
+        },
+        {
+          "topic": "產品與客戶",
+          "text": "公司表示首款 AI 加速器已開始出貨，有信心第四季貢獻 25 億美元營收",
+          "quote": "We have already commenced initial shipment in September and are confident of delivering 2.5 billion US dollars revenue in the fourth quarter",
+          "at": "00:05:13"
+        },
+        {
+          "topic": "營運展望",
+          "text": "公司預期首款 AI 加速器 2027 年營收達目標區間高標，約 160 億美元，約占全球 AI 加速器 ASIC 市場 20%",
+          "quote": "Of approximately US $16 billion, representing around 20 percent of the total AI accelerator ASIC market",
+          "at": "00:06:12"
+        },
+        {
+          "topic": "營運展望",
+          "text": "公司表示第二代 AI 加速器開發順利，預計 2028 年第一季量產",
+          "quote": "For our second AI accelerator project, the development is progressing well, and we are on track for high-volume production in the first quarter of 2028",
+          "at": "00:07:08"
+        },
+        {
+          "topic": "營運展望",
+          "text": "公司預估第四季營收 2,101 億到 2,218 億元，季增 25% 到 32%、年增 40% 到 48%",
+          "quote": "We expect our fourth quarter revenue to be in the range of NT 210.1 billion dollars to NT 221.8 billion dollars. Growth of 25 percent to 32 percent sequentially and up 40 percent to 48 percent year over year",
+          "at": "00:13:56"
+        },
+        {
+          "topic": "毛利率與費用",
+          "text": "公司預估第四季毛利率 45%（上下 1.5 個百分點），營業費用率 26%（上下 2 個百分點）",
+          "quote": "Growth margin is forecasted at 45 percent plus or minus 1.5 percentage points and operating expense ratio is forecasted at 26 percent plus or minus two percentage points",
+          "at": "00:13:56"
+        },
+        {
+          "topic": "毛利率與費用",
+          "text": "公司表示資料中心業務的毛利率仍低於公司平均，所以第四季毛利率財測調降約 1 個百分點",
+          "quote": "the blended gross margin on the data center side currently is still below the corporate average so that's why you see for our guidance actually we guided down notch one percentage point",
+          "at": "00:29:44"
+        },
+        {
+          "topic": "營運展望",
+          "text": "公司表示明年全年營業利益率應會高於 20%",
+          "quote": "Next year, the operating margin should be above 20%",
+          "at": "00:43:09"
+        },
+        {
+          "topic": "問答重點",
+          "text": "公司確認已取得第二家資料中心 ASIC 客戶，預計 2028 年開始貢獻營收",
+          "quote": "we do have a second customer and the MP the revenue coming in in 2028",
+          "at": "00:26:46"
+        }
+      ]
+    }
+  ],
+  "brokers": []
+}

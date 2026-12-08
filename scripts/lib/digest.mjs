@@ -16,7 +16,15 @@ export const esc = (s) =>
     .replace(/"/g, '&quot;');
 
 const isDate = (s) => typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(s));
-const len = (s) => [...String(s)].length;
+
+// 字數：中文一個字算 1，英文一個單字（或一個數字）算 1，標點不算。中英文的摘句才能用同一個上限
+const CJK = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/gu;
+export function measure(s) {
+  const text = String(s);
+  const cjk = (text.match(CJK) || []).length;
+  const words = (text.replace(CJK, ' ').match(/[A-Za-z0-9][A-Za-z0-9.,'’%-]*/g) || []).length;
+  return cjk + words;
+}
 const LOC_RE = /^(p\.\d+|\d{1,2}:\d{2}(:\d{2})?)$/; // 頁碼 p.3，或逐字稿時間 12:34、1:02:03
 const FILE_RE = /^(\d{4,6}[A-Z]?)\/[^/\\]+\.(txt|pdf)$/;
 
@@ -43,6 +51,44 @@ export function numbersIn(text) {
     found.push(n);
   }
   return found;
+}
+
+// 英文逐字稿常把數字拼成單字（eight percent、seventy-nine percent），先換回阿拉伯數字
+const ONES = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+const TENS = ['', '', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety'];
+function wordsToDigits(text) {
+  const ones = ONES.slice(1, 10).join('|');
+  return String(text)
+    .replace(new RegExp(`\\b(${TENS.slice(2).join('|')})(?:[-\\s](${ones}))?\\b`, 'gi'), (all, t, o) =>
+      String(TENS.indexOf(t.toLowerCase()) * 10 + (o ? ONES.indexOf(o.toLowerCase()) : 0))
+    )
+    .replace(new RegExp(`\\b(${ONES.join('|')})\\b`, 'gi'), (w) => String(ONES.indexOf(w.toLowerCase())));
+}
+
+const tidy = (n) => String(Number(n.toFixed(6)));
+// 「X billion」或「X and Y billion」裡的每個數字（英文逐字稿的金額）
+function billions(t) {
+  const out = [];
+  for (const m of t.matchAll(/(\d+(?:\.\d+)?)(?:(?:and|to|-|–|~)(\d+(?:\.\d+)?))?billion/gi)) out.push(...[m[1], m[2]].filter(Boolean));
+  return out;
+}
+
+/**
+ * 原文摘句裡「可以被引用」的數字。除了照抄的數字，也接受程式驗算過的單位換算：
+ * 1 billion = 10 億（46.7 billion → 467 億）、100 basis points = 1 個百分點（130 → 1.3）。
+ */
+export function quoteNumbers(quote) {
+  const t = normalize(wordsToDigits(quote));
+  const allowed = new Set(numbersIn(wordsToDigits(quote)));
+  for (const n of billions(t)) allowed.add(tidy(Number(n) * 10));
+  for (const m of t.matchAll(/(\d+(?:\.\d+)?)basispoints?/gi)) allowed.add(tidy(Number(m[1]) / 100));
+  return allowed;
+}
+
+// 單位寫錯：原文是「46.7 billion」，重點卻寫「46.7 億」（少了十倍）
+export function unitErrors(text, quote) {
+  const t = normalize(text);
+  return billions(normalize(wordsToDigits(quote))).filter((n) => new RegExp(`(^|[^\\d.])${n.replace('.', '\\.')}億`).test(t));
 }
 
 // 讀本機原文；只有 .txt 能在零相依下比對，.pdf 改由人工核對（checked 欄位）
@@ -80,14 +126,15 @@ export function checkDigest(digest, { file, code, root, config, bannedWords }) {
   function checkPoint(p, where, sourceText, { banned }) {
     if (!p || typeof p !== 'object') return fail(`${where} 格式不對`);
     if (!p.text) fail(`${where} 缺少 text（用自己的話寫的重點）`);
-    else if (len(p.text) > rules.textMaxLength) fail(`${where} 的 text 超過 ${rules.textMaxLength} 字`);
+    else if (measure(p.text) > rules.textMaxLength) fail(`${where} 的 text 超過 ${rules.textMaxLength} 字`);
     if (!p.quote) fail(`${where} 缺少 quote（原文摘句，用來核對）`);
-    else if (len(p.quote) > rules.quoteMaxLength) fail(`${where} 的 quote 超過 ${rules.quoteMaxLength} 字；只摘能證明這一點的那一句`);
+    else if (measure(p.quote) > rules.quoteMaxLength) fail(`${where} 的 quote 超過 ${rules.quoteMaxLength} 字；只摘能證明這一點的那一句`);
     if (!LOC_RE.test(p.at || '')) fail(`${where} 的 at 要寫原文位置：頁碼 p.3，或逐字稿時間 12:34`);
     if (p.text && p.quote) {
-      const inQuote = new Set(numbersIn(p.quote));
+      const inQuote = quoteNumbers(p.quote);
       const missing = numbersIn(p.text).filter((n) => !inQuote.has(n));
       if (missing.length) fail(`${where} 的數字 ${missing.join('、')} 不在原文摘句裡；數字只能照原文寫，不可以自己算或改`);
+      for (const n of unitErrors(p.text, p.quote)) fail(`${where} 單位寫錯：原文是 ${n} billion，等於 ${tidy(Number(n) * 10)} 億，不是 ${n} 億`);
     }
     if (p.quote && sourceText !== null) {
       if (!sourceText.includes(normalize(p.quote))) fail(`${where} 的原文摘句在原檔裡找不到：「${String(p.quote).slice(0, 20)}…」`);
@@ -179,7 +226,8 @@ export function brokerStats(brokers) {
   return { count: brokers.length, priced: prices.length, min: Math.min(...prices), max: Math.max(...prices), median: median(prices) };
 }
 
-export function renderDigest(digest) {
+// topicOrder：法說會主題的固定順序（site.config.json 的 digest.callTopics），讓每一檔股票的區塊順序都一樣
+export function renderDigest(digest, topicOrder = []) {
   const calls = [...(digest.calls || [])].sort((a, b) => b.date.localeCompare(a.date));
   const brokers = [...(digest.brokers || [])].sort((a, b) => b.date.localeCompare(a.date));
   const loc = (at) => `<span class="loc">${esc(at)}</span>`;
@@ -191,7 +239,8 @@ export function renderDigest(digest) {
 
   for (const c of calls) {
     const title = c.url ? `<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(c.title)}</a>` : esc(c.title);
-    const topics = [...new Set(c.points.map((p) => p.topic))];
+    const rank = (t) => (topicOrder.includes(t) ? topicOrder.indexOf(t) : topicOrder.length);
+    const topics = [...new Set(c.points.map((p) => p.topic))].sort((a, b) => rank(a) - rank(b));
     const groups = topics
       .map(
         (t) =>

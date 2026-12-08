@@ -55,6 +55,28 @@ const baseBroker = () => ({
 });
 const base = () => ({ code: '9999', updated: '2026-12-08', calls: [baseCall()], brokers: [baseBroker()] });
 
+// 英文逐字稿：金額用 billion、數字常拼成英文單字、毛利率變動用 basis points
+fs.writeFileSync(
+  path.join(tmp, 'sources', '9999', '2026-10-21_法說會.txt'),
+  [
+    '(00:01:53) In US dollar terms, revenue increased 16.2 percent sequentially to 46.7 billion, above the high end of our guidance.',
+    '(00:02:47) Two nanometer process technology contributed eight percent of wafer revenue.',
+    '(00:06:37) Our gross margin decreased by 130 basis points sequentially to 66.4 percent.',
+  ].join('\n')
+);
+const englishCall = (firstText = '以美元計，第三季營收季增 16.2%，達 467 億美元') => ({
+  date: '2026-10-21',
+  period: '2026Q3',
+  title: '英文法說會',
+  source: 'AlphaMemo 逐字稿',
+  file: '9999/2026-10-21_法說會.txt',
+  points: [
+    { topic: '財務數字', text: firstText, quote: 'revenue increased 16.2 percent sequentially to 46.7 billion', at: '00:01:53' },
+    { topic: '產品與客戶', text: '2 奈米占晶圓營收 8%', quote: 'Two nanometer process technology contributed eight percent of wafer revenue', at: '00:02:47' },
+    { topic: '毛利率與費用', text: '毛利率季減 1.3 個百分點，降到 66.4%', quote: 'decreased by 130 basis points sequentially to 66.4 percent', at: '00:06:37' },
+  ],
+});
+
 const run = (digest, root = tmp) =>
   checkDigest(digest, { file: 'test.json', code: '9999', root, config, bannedWords: config.bannedWords }).errors;
 
@@ -70,7 +92,10 @@ const cases = [
   ['核對日期早於報告日期', (d) => ((d.brokers[0].checked = '2026-10-01'), d), '不能早於報告日期'],
   ['法說會重點用了沒定義的主題', (d) => ((d.calls[0].points[0].topic = '雜談'), d), 'topic 必須是'],
   ['沒有標原文位置', (d) => ((d.calls[0].points[0].at = '第一頁'), d), '原文位置'],
-  ['原文摘句太長（整段照抄）', (d) => ((d.calls[0].points[0].quote = '第三季營收為 1,250 億元，季增 8.5%，毛利率 41.2%。'.repeat(3)), d), '只摘能證明'],
+  ['原文摘句太長（整段照抄）', (d) => ((d.calls[0].points[0].quote = '第三季營收為 1,250 億元，季增 8.5%，毛利率 41.2%。'.repeat(4)), d), '只摘能證明'],
+  ['英文逐字稿：billion 換算成億、拼成英文的數字', (d) => (d.calls.push(englishCall()), d), null],
+  ['英文逐字稿：把 46.7 billion 寫成 46.7 億（AlphaMemo Memo 真的出現過的錯誤）', (d) => (d.calls.push(englishCall('以美元計，第三季營收季增 16.2%，達 46.7 億美元')), d), '單位寫錯'],
+  ['英文逐字稿：換算算錯（46.7 billion 寫成 476 億）', (d) => (d.calls.push(englishCall('以美元計，第三季營收季增 16.2%，達 476 億美元')), d), '476'],
   ['法說會重點太少', (d) => (d.calls[0].points.splice(1), d), '要有 3 到 10 個重點'],
   ['本站自己的文字出現禁用詞', (d) => ((d.calls[0].points[2].text = '今年資本支出維持 300 億元，可以買進'), d), '禁用詞「買進」'],
   ['券商評等寫「買進」是允許的引用', (d) => d, null],

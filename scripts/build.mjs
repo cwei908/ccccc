@@ -422,7 +422,7 @@ function renderNote(note, prev, next) {
 
   // 文件重點：八個章節之後的獨立區塊，由 content/digests/<同名>.json 產生
   const digestHtml = note.digest
-    ? `\n\n<section id="digest" class="sec sec-digest">\n<h2>文件重點</h2>\n${renderDigest(note.digest)}\n</section>`
+    ? `\n\n<section id="digest" class="sec sec-digest">\n<h2>文件重點</h2>\n${renderDigest(note.digest, config.digest.callTopics)}\n</section>`
     : '';
 
   const toc = [

@@ -1,0 +1,76 @@
+{
+  "code": "2330",
+  "updated": "2026-12-08",
+  "calls": [
+    {
+      "date": "2026-10-15",
+      "period": "2026Q3",
+      "title": "2026 年第三季法人說明會",
+      "source": "AlphaMemo 逐字稿",
+      "file": "2330/2026-10-15_法說會.txt",
+      "points": [
+        {
+          "topic": "財務數字",
+          "text": "以美元計，第三季營收季增 16.2%，達 467 億美元，高於公司財測的上緣",
+          "quote": "In US dollar terms, revenue increased 16.2 percent sequentially to 46.7 billion, above the high end of our third quarter guidance",
+          "at": "00:01:53"
+        },
+        {
+          "topic": "毛利率與費用",
+          "text": "第三季毛利率 66.4%，季減 1.3 個百分點，公司說主要是 2 奈米量產初期拉低毛利",
+          "quote": "Gross margin decreased by 1.3 percentage points sequentially to 66.4 percent, primarily due to margin dilution from two nanometer ramp",
+          "at": "00:01:53"
+        },
+        {
+          "topic": "產品與客戶",
+          "text": "高效能運算（HPC）營收季增 22%，占第三季營收 68%",
+          "quote": "HPC increased 22 percent quarter over quarter to account for 68 percent of our third quarter revenue",
+          "at": "00:03:42"
+        },
+        {
+          "topic": "營運展望",
+          "text": "公司預估第四季營收 523 億到 543 億美元，以中值計季增 14%、年增 58%",
+          "quote": "we expect our fourth quarter revenue to be between 52.3 and 54.3 billion US dollars, which represents a 14 percent sequential increase or a 58 percent year-over-year increase at the midpoint",
+          "at": "00:05:33"
+        },
+        {
+          "topic": "毛利率與費用",
+          "text": "公司預估第四季毛利率 65% 到 67%，匯率假設為 1 美元兌 31.8 元新台幣",
+          "quote": "Based on the exchange rate assumption of one US dollar to 31.8 NT, gross margin is expected to be between 65 and 67 percent",
+          "at": "00:05:33"
+        },
+        {
+          "topic": "毛利率與費用",
+          "text": "公司預期海外廠對毛利率的稀釋，未來幾年會擴大到 3 到 4 個百分點",
+          "quote": "we expect the dilution from our overseas fabs to widen to three to four percent in the next few years",
+          "at": "00:07:57"
+        },
+        {
+          "topic": "資本支出與產能",
+          "text": "公司重申 2026 年資本預算為 600 億到 640 億美元",
+          "quote": "we reiterate our fully year 2026 capital budget to be between 60 and 64 billion US dollars",
+          "at": "00:08:51"
+        },
+        {
+          "topic": "資本支出與產能",
+          "text": "公司預期 N2 家族製程的年產能，2027 年會增加一倍以上",
+          "quote": "We expect our N2 family technology's annual capacity to more than double in 2027",
+          "at": "00:16:21"
+        },
+        {
+          "topic": "管理層語氣",
+          "text": "管理層表示，消費性與價格敏感的終端市場受到零組件漲價和總體經濟不確定的影響，因此 2027 年的營運規劃會比較審慎",
+          "quote": "consumer and price-sensitive end market segments are being challenged due to the impact of rising component prices and macroeconomic uncertainties. As such, we are being prudent in our business planning going into 2027",
+          "at": "00:10:14"
+        },
+        {
+          "topic": "問答重點",
+          "text": "被問到電力與零組件等瓶頸時，管理層表示依公司評估，需求仍高於供給，正在努力縮小差距",
+          "quote": "based on our assessed demand, we still think the demand is higher than the supply, and we are working very hard to narrow the gap",
+          "at": "00:23:15"
+        }
+      ]
+    }
+  ],
+  "brokers": []
+}

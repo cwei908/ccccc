@@ -25,7 +25,7 @@ export function measure(s) {
   const words = (text.replace(CJK, ' ').match(/[A-Za-z0-9][A-Za-z0-9.,'’%-]*/g) || []).length;
   return cjk + words;
 }
-const LOC_RE = /^(p\.\d+|\d{1,2}:\d{2}(:\d{2})?)$/; // 頁碼 p.3，或逐字稿時間 12:34、1:02:03
+const LOC_RE = /^(p\.\d+|\d{1,2}:\d{2}(:\d{2})?|第\d+點)$/; // 頁碼 p.3、逐字稿時間 12:34、編號式文件的第 8 點
 const FILE_RE = /^(\d{4,6}[A-Z]?)\/[^/\\]+\.(txt|pdf)$/;
 
 // 全形數字與符號轉半形、拿掉空白與千分位逗號，讓「1,600 元」和「1600元」視為相同
@@ -129,7 +129,7 @@ export function checkDigest(digest, { file, code, root, config, bannedWords }) {
     else if (measure(p.text) > rules.textMaxLength) fail(`${where} 的 text 超過 ${rules.textMaxLength} 字`);
     if (!p.quote) fail(`${where} 缺少 quote（原文摘句，用來核對）`);
     else if (measure(p.quote) > rules.quoteMaxLength) fail(`${where} 的 quote 超過 ${rules.quoteMaxLength} 字；只摘能證明這一點的那一句`);
-    if (!LOC_RE.test(p.at || '')) fail(`${where} 的 at 要寫原文位置：頁碼 p.3，或逐字稿時間 12:34`);
+    if (!LOC_RE.test(p.at || '')) fail(`${where} 的 at 要寫原文位置：頁碼 p.3、逐字稿時間 12:34，或編號式文件的第8點`);
     if (p.text && p.quote) {
       const inQuote = quoteNumbers(p.quote);
       const missing = numbersIn(p.text).filter((n) => !inQuote.has(n));
@@ -185,7 +185,8 @@ export function checkDigest(digest, { file, code, root, config, bannedWords }) {
     if (!b || typeof b !== 'object' || Array.isArray(b)) return fail(`${where} 必須是一個物件`);
     if (!b.broker) fail(`${where} 缺少 broker（券商名稱）`);
     if (!isDate(b.date)) fail(`${where} 的 date 必須是 YYYY-MM-DD`);
-    if (!b.rating) fail(`${where} 缺少 rating（報告上寫的評等，照原文）`);
+    if (b.rating !== null && !b.rating) fail(`${where} 缺少 rating（報告上寫的評等，照原文）；報告沒寫評等就填 null`);
+    if (b.title !== undefined && !b.title) fail(`${where} 的 title 不能是空字串；不需要就拿掉`);
     if (b.target_price !== null && !(typeof b.target_price === 'number' && b.target_price > 0))
       fail(`${where} 的 target_price 要寫數字（元）；報告沒寫就填 null`);
     if (b.eps !== undefined) {
@@ -264,14 +265,14 @@ export function renderDigest(digest, topicOrder = []) {
       .map((b) => {
         const eps = (b.eps || []).map((e) => `${esc(e.year)}：${fmtNum(e.value)} 元`).join('<br>') || '—';
         const tp = typeof b.target_price === 'number' ? `${fmtNum(b.target_price)} 元` : '未提供';
-        return `<tr><th scope="row">${esc(b.broker)}</th><td>${esc(b.date)}</td><td>${esc(b.rating)}</td><td class="num">${tp}</td><td class="num">${eps}</td></tr>`;
+        return `<tr><th scope="row">${esc(b.broker)}</th><td>${esc(b.date)}</td><td>${b.rating === null ? '未提供' : esc(b.rating)}</td><td class="num">${tp}</td><td class="num">${eps}</td></tr>`;
       })
       .join('\n');
     const table = `<div class="table-wrap"><table class="brokers">\n<thead><tr><th scope="col">券商</th><th scope="col">報告日期</th><th scope="col">評等</th><th scope="col">目標價</th><th scope="col">預估每股盈餘</th></tr></thead>\n<tbody>\n${rows}\n</tbody>\n</table></div>`;
     const details = brokers
       .map(
         (b) =>
-          `<div class="broker"><p class="broker-name"><strong>${esc(b.broker)}</strong>（${esc(b.date)}）</p>\n<ul>\n${b.points
+          `<div class="broker"><p class="broker-name"><strong>${esc(b.broker)}</strong>（${esc(b.date)}${b.title ? `，${esc(b.title)}` : ''}）</p>\n<ul>\n${b.points
             .map((p) => `<li><span class="kind">${esc(p.kind)}</span>${esc(p.text)} ${loc(p.at)}</li>`)
             .join('\n')}\n</ul></div>`
       )

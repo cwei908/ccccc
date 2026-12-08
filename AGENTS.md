@@ -179,7 +179,10 @@ notes/*.html           【產物】個股筆記頁
 
 使用者通常會說「整理 2330 的法說會」或「整理這份券商報告」。照下面的順序做：
 
-1. **確認原檔**：原檔放在 `sources/<代號>/`，檔名寫成 `YYYY-MM-DD_<法說會或券商名稱>.txt` 或 `.pdf`，例如 `sources/2330/2026-10-16_法說會.txt`。`sources/` 不進 git，因為逐字稿和券商報告有版權。法說會逐字稿來自 AlphaMemo；用到 AlphaMemo API 時，API key 只放在環境變數 `ALPHAMEMO_API_KEY`，不可以寫進任何檔案。
+1. **確認原檔**：原檔放在 `sources/<代號>/`，檔名寫成 `YYYY-MM-DD_<法說會或券商名稱>.txt` 或 `.pdf`，例如 `sources/2330/2026-10-16_法說會.txt`。`sources/` 不進 git，因為逐字稿和券商報告有版權。
+   - 法說會的文字由使用者從 AlphaMemo 手動複製。優先用「逐字稿」；只有 Memo 時也可以，但 Memo 本身是 AI 整理過的，`source` 要寫成「AlphaMemo Memo（AI 整理）」。
+   - 在 Mac 上複製後，用 `mkdir -p sources/2330 && pbpaste > sources/2330/2026-10-16_法說會.txt` 存成原檔。
+   - 使用者把文字直接貼在對話裡時，AI 要把貼上的內容原封不動存成上面的檔案，不可以先改寫或刪減，再開始整理。
 2. **讀原檔、寫摘要檔**：在 `content/digests/<筆記檔名>.json` 新增或更新，格式見下方。一份法說會寫 3 到 10 個重點，一份券商報告寫 2 到 6 個重點。
 3. **每個重點都要有三樣東西**：
    - `text`：用自己的話寫的重點，100 字以內
@@ -201,7 +204,7 @@ notes/*.html           【產物】個股筆記頁
       "date": "2026-10-16",
       "period": "2026Q3",
       "title": "2026 年第三季法人說明會",
-      "source": "AlphaMemo",
+      "source": "AlphaMemo 逐字稿",
       "url": "https://…（選填）",
       "file": "2330/2026-10-16_法說會.txt",
       "points": [

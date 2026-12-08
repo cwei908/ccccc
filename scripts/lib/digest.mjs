@@ -119,7 +119,7 @@ export function checkDigest(digest, { file, code, root, config, bannedWords }) {
     if (!isDate(c.date)) fail(`${where} 的 date 必須是 YYYY-MM-DD`);
     if (!/^\d{4}Q[1-4]$/.test(c.period || '')) fail(`${where} 的 period 格式是「年度Q季」，例如 2026Q3`);
     if (!c.title) fail(`${where} 缺少 title`);
-    if (!c.source) fail(`${where} 缺少 source（逐字稿來源名稱，例如 AlphaMemo）`);
+    if (!c.source) fail(`${where} 缺少 source（例如「AlphaMemo 逐字稿」或「AlphaMemo Memo（AI 整理）」）`);
     if (c.url !== undefined && !/^https?:\/\//.test(c.url)) fail(`${where} 的 url 要以 http 開頭`);
     const text = checkSourceFile(c, where);
     const pts = Array.isArray(c.points) ? c.points : [];
@@ -202,7 +202,7 @@ export function renderDigest(digest) {
       )
       .join('\n');
     parts.push(
-      `<h3>法說會：${title}</h3>\n<p class="digest-meta">${esc(c.period)}・${esc(c.date)}・逐字稿來源：${esc(c.source)}</p>\n<dl class="digest-points">\n${groups}\n</dl>`
+      `<h3>法說會：${title}</h3>\n<p class="digest-meta">${esc(c.period)}・${esc(c.date)}・來源：${esc(c.source)}</p>\n<dl class="digest-points">\n${groups}\n</dl>`
     );
   }
 
